@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e4d78">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Inspeção de cerca elétrica</title>
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#141a22;--mut:#5d6876;--line:#dbe1e8;--pri:#1e4d78;--priBg:#e3edf7;--ok:#0a7a42;--okBg:#e2f5ea;--bad:#b4232a;--badBg:#fdecec;--na:#5d6876;--naBg:#eceff3;--warn:#8a5a00;--warnBg:#fff3d6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,'Segoe UI',Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px}
+header b{font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:#ffffff22;border:0;color:#fff;min-height:38px;padding:4px 12px;border-radius:99px;font-weight:600}
+main{max-width:680px;margin:0 auto;padding:12px 12px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 10px}h2{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600;margin:10px 0 4px}
+input,select,textarea{font:inherit;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:#fff;color:var(--ink)}
+textarea{min-height:46px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:0;border-color:var(--pri)}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;min-height:46px;font-weight:600}
+.btn-p{background:var(--pri);border-color:var(--pri);color:#fff}.btn-big{width:100%;font-size:18px;min-height:56px}.btn-d{color:var(--bad)}.s{min-height:38px;padding:6px 12px;font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:13px;color:var(--mut)}.bad{color:var(--bad)}.ok{color:var(--ok)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}.kv span:first-child{color:var(--mut)}.kv b{text-align:right}
+.sec{font-size:13px;font-weight:800;color:var(--pri);text-transform:uppercase;letter-spacing:.4px;margin:18px 2px 8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.it.C{border-left:6px solid var(--ok)}.it.NC{border-left:6px solid var(--bad)}.it.NA{border-left:6px solid #9aa5b1}
+.it .t{font-weight:600;font-size:15px}.it .t i{font-style:normal;color:var(--mut);font-weight:700;margin-right:6px}
+.st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.st button{min-height:48px;padding:6px 4px;font-size:14px;line-height:1.15}
+.st button.on.C{background:var(--ok);border-color:var(--ok);color:#fff}.st button.on.NC{background:var(--bad);border-color:var(--bad);color:#fff}.st button.on.NA{background:#6b7785;border-color:#6b7785;color:#fff}
+.med{display:flex;gap:8px;align-items:end;margin-top:8px}.med>div{flex:1}.med label{margin-top:0}
+.auto{font-size:13px;font-weight:700;margin-top:6px;padding:6px 10px;border-radius:8px}.auto.C{background:var(--okBg);color:var(--ok)}.auto.NC{background:var(--badBg);color:var(--bad)}
+.ft{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ft .ph{position:relative;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.ft img{width:100%;height:100%;object-fit:cover;display:block}
+.ft .ph button{position:absolute;top:2px;right:2px;min-height:26px;width:26px;padding:0;border-radius:99px;background:#000a;color:#fff;border:0;font-size:13px}
+.ia{display:flex;gap:6px;margin-top:8px}.ia button{flex:1;min-height:42px;font-size:14px}
+.prog{height:10px;background:var(--priBg);border-radius:99px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:var(--pri)}
+.li{display:block;text-decoration:none;color:inherit}.li .card{display:flex;gap:10px;align-items:center}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}.tag.a{background:var(--warnBg);color:var(--warn)}.tag.f{background:var(--okBg);color:var(--ok)}
+.banner{background:var(--warnBg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#141a22;color:#fff;padding:10px 18px;border-radius:99px;font-weight:600;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}.toast.on{opacity:1}
+.dlg{position:fixed;inset:0;background:#0008;z-index:30;display:flex;align-items:flex-end;justify-content:center}.dlg>.card{width:100%;max-width:680px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;margin:0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.ass{width:100%;height:220px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}
+.assimg{max-width:100%;height:90px;border:1px solid var(--line);border-radius:10px;background:#fff;display:block;margin-top:6px}
+.lado{border-top:1px solid var(--line);padding:10px 0}.lado:first-of-type{border-top:0}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.g3 label{font-size:12px;margin:6px 0 3px}.sw{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:0;font-weight:600}.sw input{width:22px;min-height:22px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.bar>div{max-width:680px;margin:0 auto}
+</style>
+</head>
+<body>
+<header><button id="hVolta" aria-label="Voltar" style="display:none">←</button><b id="hT">⚡ Inspeção de cerca</b><button id="hCfg" aria-label="Ajustes">⚙️</button></header>
+<main id="m"></main>
+<div id="dlg"></div><div class="toast" id="toast"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<script>
+{
+const VERSAO='1.1',VDATA='07/12/2026';
+const NOVIDADES=[['1.1 · 07/12/2026',['Botão 🗑 para tirar qualquer item da ficha (e ↩ para voltar)','➕ Adicionar item com sugestões (ex.: vegetação encostando na cerca), escolhendo o grupo e se vale para as próximas inspeções','Ajustes: escolher os itens do checklist e criar itens próprios','Vegetação encostando na cerca virou item próprio']],['1.0 · 07/12/2026',['Primeira versão: ficha de inspeção de cerca elétrica com Conforme / Não conforme / Não se aplica','Ordem pronta pelo link do ERP: cliente, orçamento, contato e agendamento','Fotos por item com data e hora, medidas com conferência automática da altura por município','Quem acompanhou, com assinatura na tela, e assinatura do técnico','PDF com tudo e as fotos para mandar pelo WhatsApp']]];
+const MUN0={'Curitiba':{alt:2.40,faixa:1.00,placa:5,lei:'Lei Municipal 11.035/2004 e Decreto 518/2026'},'Pinhais':{alt:2.50,faixa:1.00,placa:5,lei:'Lei Municipal 497/2001'},'São José dos Pinhais':{alt:2.55,faixa:1.00,placa:5,lei:'Lei Municipal 431/2003'},'Outro':{alt:2.20,faixa:1.00,placa:10,lei:'Lei Federal 13.477/2017 e ABNT NBR IEC 60335-2-76'}};
+const CEN=[['1','Eletrificador identificado e em conformidade com a ABNT NBR IEC 60335-2-76 (corrente pulsante, energia até 5 J)'],['2','Instalado em local abrigado, protegido de chuva e fora do alcance de terceiros'],['3','Alimentação por circuito próprio, com disjuntor e chave liga/desliga'],['4','Bateria / nobreak presente e em bom estado'],['5','Teste de funcionamento: dispara alarme/sirene com fio rompido e em curto'],['6','Tensão medida na saída da central / na cerca',{m:'kv'}]];
+const CK=[
+ ['Documentação',[['01','ART/TRT do responsável técnico pela instalação apresentada'],['02','Licença / alvará municipal da cerca energizada (quando exigido)'],['03','Manual e dados do eletrificador disponíveis (marca, modelo, tensão, energia do pulso)']]],
+ ['Aterramento',[['04','Aterramento exclusivo da cerca, não compartilhado com outros sistemas'],['05','Haste(s) de aterramento e conexões sem corrosão e bem apertadas'],['06','Resistência de aterramento medida',{m:'ohm'}]]],
+ ['Estrutura da cerca',[['07','Altura do primeiro fio energizado em relação ao solo (lado de maior nível)',{m:'alt'}],['08','Altura da faixa energizada (do primeiro ao último fio)',{m:'faixa'}],['09','Hastes firmes, sem corrosão, alinhadas e inclinadas para dentro do imóvel'],['10','Isoladores íntegros, sem trincas e sem falta'],['11','Fios esticados, sem rompimento, emenda improvisada ou oxidação'],['12','Cabo de alta isolação nas descidas, interligações e passagens'],['13','Portões e cantos com interligação isolada e sem risco de contato'],['14','Afastamento de redes elétricas, telefonia e postes'],['15','Sem vegetação encostando na cerca'],['16','Cerca não avança sobre a via pública nem sobre o imóvel vizinho']]],
+ ['Sinalização',[['17','Placas de advertência no espaçamento exigido pelo município',{m:'placas'}],['18','Placas também nos portões, acessos e mudanças de direção'],['19','Placas legíveis, visíveis dos dois lados, com "CERCA ELÉTRICA / ENERGIZADA" e símbolo de choque']]],
+ ['Alarme e orientação',[['20','Sirene e/ou central de alarme integrada funcionando'],['21','Responsável orientado sobre uso, desligamento e manutenção']]],
+ ['Fotos gerais',[['F1','Fachada / identificação do imóvel',{f:1}],['F2','Vista geral da cerca',{f:1}],['F3','Medição da altura (trena)',{f:1}]]]];
+const COD_ALT='07',COD_PL='17';
+const SUGEST=['Vegetação encostando na cerca','Fio encostando em estrutura metálica (calha, telhado, grade)','Haste torta ou quebrada','Placa de advertência faltando, quebrada ou desbotada','Trecho sem placa de advertência','Fiação da central exposta','Cerca próxima a janela ou sacada (risco de contato)','Interruptor / chave liga-desliga sem identificação','Emenda com fio comum (sem conector próprio)'];
+const SN={C:'Conforme',NC:'Não conforme',NA:'Não se aplica'};
+const $=s=>document.querySelector(s),M=$('#m');
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const n2=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:null};
+const fx=(v,d=2)=>v==null?'':v.toFixed(d).replace('.',',');
+const dbr=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR').slice(0,5)};
+let DB,CUR=null,CFG={},REG=null,recarregando=false,URLS=[];
+function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms)}
+function dlg(html){$('#dlg').innerHTML=`<div class="dlg"><div class="card">${html}</div></div>`;$('#dlg .dlg').onclick=e=>{if(e.target.classList.contains('dlg'))fecha()}}
+function fecha(){$('#dlg').innerHTML=''}
+/* ---------- banco local ---------- */
+function abre(){return new Promise((ok,er)=>{const r=indexedDB.open('grp-inspecao',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('i',{keyPath:'id'});d.createObjectStore('f',{keyPath:'id'});d.createObjectStore('kv')};r.onsuccess=()=>{DB=r.result;ok()};r.onerror=()=>er(r.error)})}
+const req=q=>new Promise((ok,er)=>{q.onsuccess=()=>ok(q.result);q.onerror=()=>er(q.error)});
+const get=(s,k)=>req(DB.transaction(s).objectStore(s).get(k));
+const all=s=>req(DB.transaction(s).objectStore(s).getAll());
+const put=(s,v,k)=>req(DB.transaction(s,'readwrite').objectStore(s).put(v,k));
+const del=(s,k)=>req(DB.transaction(s,'readwrite').objectStore(s).delete(k));
+const mun=nome=>({...(MUN0[nome]||MUN0.Outro),...((CFG.mun||{})[nome]||{})});
+const munNomes=()=>[...new Set([...Object.keys(MUN0),...Object.keys(CFG.mun||{})])];
+function acharMun(t){t=(t||'').toLowerCase();if(/s[ãa]o jos[ée] dos pinhais/.test(t))return'São José dos Pinhais';if(/pinhais/.test(t))return'Pinhais';if(/curitiba/.test(t))return'Curitiba';return''}
+/* ---------- avaliação automática ---------- */
+function avalia(I,cod,R){const it=itemDef(cod);if(!it||!it.m)return null;const P=mun(I.mun);
+  if(it.m==='alt'){const v=n2(R.v);if(v==null)return null;return{s:v+1e-9>=P.alt?'C':'NC',txt:`${fx(v)} m — mínimo em ${I.mun||'—'}: ${fx(P.alt)} m`}}
+  if(it.m==='faixa'){const v=n2(R.v);if(v==null)return null;return{s:v<=P.faixa+1e-9?'C':'NC',txt:`${fx(v)} m — máximo: ${fx(P.faixa)} m`}}
+  if(it.m==='placas'){const c=n2(R.v),q=n2(R.v2);if(c==null||q==null)return null;const need=Math.max(1,Math.ceil(c/P.placa));return{s:q>=need?'C':'NC',txt:`${q} placas em ${fx(c,0)} m — mínimo ${need} (1 a cada ${fx(P.placa,0)} m)`}}
+  return null}
+function medTxt(I,cod,R){const it=itemDef(cod);if(!it||!it.m||!R)return'';const a=avalia(I,cod,R);if(a)return a.txt.split(' — ')[0];
+  if(it.m==='kv'&&n2(R.v)!=null)return fx(n2(R.v),1)+' kV';if(it.m==='ohm'&&n2(R.v)!=null)return fx(n2(R.v),1)+' Ω';return''}
+function itemDef(cod){const m=/^C\d+\.(\d+)$/.exec(cod);if(m){const z=CEN.find(x=>x[0]===m[1]);return z?{c:cod,t:z[1],...(z[2]||{})}:null}for(const[,L]of CK)for(const[c,t,o]of L)if(c===cod)return{c,t,...(o||{})};return null}
+const LADOS0=[['S1','Frontal (rua)'],['S2','Lateral direita'],['S3','Fundos'],['S4','Lateral esquerda']];
+function lados(I){if(!I.lados)I.lados=LADOS0.map(([k,n])=>({k,n,tem:true}));return I.lados}
+const nomeCod=(I,cod)=>{if(/^C\d+$/.test(cod))return nomeCen(I,cod);const l=(I.lados||[]).find(x=>x.k===cod);return l?l.n:'item '+cod};
+function ladoAval(I,l){const P=mun(I.mun),a=n2(l.alt),c=n2(l.c),p=n2(l.pl),need=c==null?null:Math.max(1,Math.ceil(c/P.placa));return{altOk:a==null?null:a+1e-9>=P.alt,need,plOk:need==null||p==null?null:p>=need}}
+function sincLados(I){const T=lados(I).filter(l=>l.tem);const al=T.map(l=>n2(l.alt)).filter(v=>v!=null),cs=T.map(l=>n2(l.c)).filter(v=>v!=null),ps=T.map(l=>n2(l.pl)).filter(v=>v!=null);
+  if(al.length){const r=I.r[COD_ALT]=I.r[COD_ALT]||{};r.v=fx(Math.min(...al));r.deL=1;const a=avalia(I,COD_ALT,r);if(a){r.s=a.s;r.auto=true}}
+  if(cs.length&&ps.length){const r=I.r[COD_PL]=I.r[COD_PL]||{};r.v=fx(cs.reduce((a,b)=>a+b,0),1);r.v2=String(ps.reduce((a,b)=>a+b,0));r.deL=1;const ruim=T.some(l=>ladoAval(I,l).plOk===false);r.s=ruim?'NC':(avalia(I,COD_PL,r)||{}).s||'C';r.auto=true}}
+function croquiSVG(I){const L=lados(I),[f,l1,fu,l2]=L;const lab=l=>{if(!l.tem)return'sem cerca';const p=[];if(n2(l.c)!=null)p.push(fx(n2(l.c),1)+' m');if(n2(l.alt)!=null)p.push('1º fio '+fx(n2(l.alt))+' m');return p.join(' · ')||'— medir —'};
+  const cor=l=>{if(!l.tem)return'#9aa5b1';const a=ladoAval(I,l);return a.altOk===false||a.plOk===false?'#b4232a':a.altOk?'#0a7a42':'#1e4d78'};
+  const ln=(l,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${cor(l)}" stroke-width="6" stroke-linecap="round" ${l.tem?'':'stroke-dasharray="7 7"'}/>`;
+  const tx=(x,y,t,b,c,rot)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${b?13:11.5}" font-weight="${b?700:500}" fill="${c||'#141a22'}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:''}>${h(t)}</text>`;
+  return`<svg viewBox="0 0 360 290" style="width:100%;max-width:440px;display:block;margin:0 auto" role="img" aria-label="Croqui da cerca">
+   <rect x="85" y="50" width="190" height="160" fill="#eef2f6" rx="4"/>${tx(180,135,'IMÓVEL',1,'#9aa5b1')}
+   ${ln(fu,85,50,275,50)}${ln(l1,275,50,275,210)}${ln(f,85,210,275,210)}${ln(l2,85,50,85,210)}
+   ${tx(180,22,fu.n,1)}${tx(180,38,lab(fu),0,cor(fu))}
+   ${tx(180,230,f.n,1)}${tx(180,246,lab(f),0,cor(f))}${tx(180,278,'RUA DO CLIENTE',1,'#5d6876')}
+   ${tx(300,130,l1.n,1,'',90)}${tx(316,130,lab(l1),0,cor(l1),90)}
+   ${tx(60,130,l2.n,1,'',-90)}${tx(44,130,lab(l2),0,cor(l2),-90)}</svg>`}
+function centrais(I){if(!I.cent)I.cent=[{k:'C1'}];return I.cent}
+const nomeCen=(I,k)=>{const i=centrais(I).findIndex(c=>c.k===k);return`Central ${i+1}`};
+const SECS=()=>[...CK.map(x=>x[0]).filter(x=>x!=='Fotos gerais'),'Itens extras'];
+function itens(I){const L=[],oc=I.oc||[],ex=I.ex||[],sk=new Set(CK.map(x=>x[0]));
+  centrais(I).forEach((c,i)=>CEN.forEach(([n,t,o])=>{const cod=`${c.k}.${n}`;if(!oc.includes(cod))L.push({sec:`Central ${i+1}`,cen:c.k,c:cod,t,...(o||{})})}));
+  const exs=sec=>ex.filter(e=>(sk.has(e.sec)?e.sec:'Itens extras')===sec).map(e=>({sec,c:e.c,t:e.t,ex:1}));
+  for(const[s,X]of CK){if(s==='Fotos gerais')L.push(...exs('Itens extras'));for(const[c,t,o]of X)if(!oc.includes(c))L.push({sec:s,c,t,...(o||{})});L.push(...exs(s))}return L}
+const novaBase=()=>({r:{},ex:(CFG.itensP||[]).map(x=>({...x})),oc:[...(CFG.ocultos||[])],ac:{}});
+function prog(I){const L=itens(I).filter(x=>!x.f);const r=L.filter(x=>(I.r[x.c]||{}).s).length;return{r,t:L.length,nc:L.filter(x=>(I.r[x.c]||{}).s==='NC').length,c:L.filter(x=>(I.r[x.c]||{}).s==='C').length,na:L.filter(x=>(I.r[x.c]||{}).s==='NA').length}}
+const salva=I=>{I.at=new Date().toISOString();return put('i',I)};
+/* ---------- fotos ---------- */
+async function comprime(file,legenda){let src,w,h;try{src=await createImageBitmap(file,{imageOrientation:'from-image'});w=src.width;h=src.height}catch(e){src=await new Promise((ok,er)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=er;im.src=URL.createObjectURL(file)});w=src.naturalWidth;h=src.naturalHeight}
+  const k=Math.min(1,1600/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.drawImage(src,0,0,W,H);
+  const fs=Math.max(14,Math.round(W/45));g.font=`600 ${fs}px sans-serif`;const tw=g.measureText(legenda).width;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,H-fs*1.7,tw+fs*1.2,fs*1.7);g.fillStyle='#fff';g.fillText(legenda,fs*.6,H-fs*.55);
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.74));return{blob,w:W,h:H}}
+async function addFotos(I,cod,files){if(!files||!files.length)return;toast('Guardando foto…');const R=I.r[cod]=I.r[cod]||{};R.f=R.f||[];
+  for(const f of files){try{const leg=`${new Date().toLocaleString('pt-BR').slice(0,17)} · Orç ${I.n||'—'} · ${nomeCod(I,cod)}`;const x=await comprime(f,leg);const id=uid();await put('f',{id,ins:I.id,blob:x.blob,w:x.w,h:x.h,quando:new Date().toISOString()});R.f.push(id)}catch(e){toast('Não consegui ler esta foto')}}
+  if(!I.ini)I.ini=new Date().toISOString();await salva(I);if(/^S\d/.test(cod))pintaCroqui(I);else if(/^C\d+$/.test(cod))pintaCentral(I,cod);else pintaItem(I,cod);toast(`📷 ${R.f.length} foto${R.f.length>1?'s':''} — ${nomeCod(I,cod)}`)}
+let fotoAlvo=null;
+$('#fCam').onchange=$('#fGal').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fotoAlvo){const I=CUR&&CUR.id===fotoAlvo.id?CUR:await get('i',fotoAlvo.id);await addFotos(I,fotoAlvo.cod,fs)}};
+/* ---------- telas ---------- */
+function cab(t,volta){$('#hT').textContent=t;$('#hVolta').style.display=volta?'':'none';$('#hVolta').onclick=()=>{location.hash=volta}}
+function limpaUrls(){URLS.forEach(u=>URL.revokeObjectURL(u));URLS=[]}
+async function vLista(){cab('⚡ Inspeção de cerca','');limpaUrls();const L=(await all('i')).sort((a,b)=>(b.ag||b.criado||'').localeCompare(a.ag||a.criado||''));
+  M.innerHTML=`${L.length?'':`<div class="card"><h2>Nenhuma inspeção ainda</h2><p class="note">Abra o link da ordem de inspeção que veio pelo WhatsApp (o ERP já manda com o cliente, o orçamento e o agendamento) ou crie uma aqui.</p></div>`}
+   ${L.map(I=>{const p=prog(I);return`<a class="li" href="#i/${h(I.id)}"><div class="card"><div style="flex:1"><b>${h(I.cli||'Sem cliente')}</b><div class="note">Orç. ${h(I.n||'—')} · ${h(I.mun||'—')}${I.ag?' · 📅 '+h(dbr(I.ag)):''}</div>
+     <div class="prog"><i style="width:${p.t?Math.round(p.r/p.t*100):0}%"></i></div><div class="note">${p.r} de ${p.t} itens${p.nc?` · <b class="bad">${p.nc} não conforme${p.nc>1?'s':''}</b>`:''}</div></div>
+     <span class="tag ${I.st==='finalizada'?'f':'a'}">${I.st==='finalizada'?(I.enviado?'✓ Enviada':'Finalizada'):'Em andamento'}</span></div></a>`}).join('')}
+   <button class="btn-big" id="nova">➕ Nova inspeção sem ordem</button>
+   <p class="note" style="text-align:center;margin-top:16px">Versão ${VERSAO} · ${VDATA}</p>`;
+  $('#nova').onclick=()=>dlgDados(null)}
+function campoDados(I){I=I||{};return`<label>Nº do orçamento</label><input id="dN" value="${h(I.n)}" inputmode="numeric">
+  <label>Cliente</label><input id="dC" value="${h(I.cli)}"><label>CPF / CNPJ</label><input id="dD" value="${h(I.doc)}">
+  <label>Endereço</label><input id="dE" value="${h(I.end)}"><label>Município</label><select id="dM">${munNomes().map(x=>`<option ${x===(I.mun||'Curitiba')?'selected':''}>${h(x)}</option>`).join('')}</select>
+  <div class="g2"><div><label>Contato no local</label><input id="dCt" value="${h(I.ct)}"></div><div><label>Telefone</label><input id="dT" value="${h(I.tel)}" inputmode="tel"></div></div>
+  <label>Agendado para</label><input id="dA" type="datetime-local" value="${h((I.ag||'').slice(0,16))}">
+  <label>Técnico</label><input id="dTc" value="${h(I.tec||CFG.nome||'')}">`}
+function lerDados(I){Object.assign(I,{n:$('#dN').value.trim(),cli:$('#dC').value.trim(),doc:$('#dD').value.trim(),end:$('#dE').value.trim(),mun:$('#dM').value,ct:$('#dCt').value.trim(),tel:$('#dT').value.trim(),ag:$('#dA').value,tec:$('#dTc').value.trim()})}
+function dlgDados(I){const novo=!I;dlg(`<h2>${novo?'Nova inspeção':'Dados da inspeção'}</h2>${campoDados(I)}<div class="row" style="margin-top:14px"><button id="dX" style="flex:1">Cancelar</button><button class="btn-p" id="dOk" style="flex:2">${novo?'Começar':'Salvar'}</button></div>`);
+  $('#dX').onclick=fecha;$('#dOk').onclick=async()=>{I=I||{id:uid(),criado:new Date().toISOString(),st:'aberta',...novaBase()};lerDados(I);if(!I.cli)return toast('Escreva o nome do cliente');if(I.lados)sincLados(I);await salva(I);fecha();if(novo)location.hash='#i/'+I.id;else vIns(I.id)}}
+async function vIns(id){const I=await get('i',id);if(!I){location.hash='';return}CUR=I;limpaUrls();cab(`Orç. ${I.n||'—'} · ${I.cli||''}`,'#');const P=mun(I.mun),p=prog(I),fin=I.st==='finalizada';
+  let sec='';M.innerHTML=`${fin?`<div class="banner" style="background:var(--okBg);color:var(--ok)">✓ Inspeção finalizada em ${h(dbr(I.fim))}. <button class="s" id="reab" style="margin-left:6px">Reabrir para corrigir</button></div>`:''}
+   <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${h(I.cli)}</h2><button class="s" id="edD">✏️ Dados</button></div>
+    <div class="kv"><span>Orçamento</span><b>${h(I.n||'—')}</b></div>${I.doc?`<div class="kv"><span>CPF/CNPJ</span><b>${h(I.doc)}</b></div>`:''}<div class="kv"><span>Endereço</span><b>${h(I.end||'—')}</b></div>
+    <div class="kv"><span>Município</span><b>${h(I.mun||'—')}</b></div><div class="kv"><span>Contato</span><b>${h(I.ct||'—')}${I.tel?` · <a href="tel:${h(I.tel.replace(/\D/g,''))}">${h(I.tel)}</a>`:''}</b></div>
+    <div class="kv"><span>Agendado</span><b>${h(dbr(I.ag)||'—')}</b></div><div class="kv"><span>Técnico</span><b>${h(I.tec||'—')}</b></div>
+    <div class="kv"><span>Localização</span><b>${I.gps?`${I.gps.lat.toFixed(5)}, ${I.gps.lon.toFixed(5)}`:`<button class="s" id="gps">📍 Registrar</button>`}</b></div>
+    <p class="note" style="margin:8px 0 0">Altura mínima do 1º fio em ${h(I.mun)}: <b>${fx(P.alt)} m</b> · faixa até ${fx(P.faixa)} m · placa a cada ${fx(P.placa,0)} m <span>(${h(P.lei)})</span></p>
+    <div class="prog"><i id="pgB" style="width:${p.t?Math.round(p.r/p.t*100):0}%"></i></div><div class="note" id="pgT"></div></div>
+   ${itens(I).filter(x=>x.cen).map(x=>{const s=x.sec!==sec?`<div class="sec">${h(x.sec)}</div><div class="card" id="cen-${h(x.cen)}"></div>`:'';sec=x.sec;return s+`<div class="it" id="it-${h(x.c)}"></div>`}).join('')}
+   ${fin?'':`<button id="addC" style="width:100%;margin-bottom:6px">➕ Adicionar outra central</button>`}
+   <div class="sec">Croqui da cerca</div><div class="card" id="crq"></div>
+   ${itens(I).filter(x=>!x.cen).map(x=>{const s=x.sec!==sec?`<div class="sec">${h(x.sec)}</div>`:'';sec=x.sec;return s+`<div class="it" id="it-${h(x.c)}"></div>`}).join('')}
+   ${fin?'':`<button id="addEx" style="width:100%;margin-bottom:12px">➕ Adicionar item (ex.: vegetação encostando na cerca)</button>`}
+   ${(I.oc||[]).length&&!fin?`<div class="card"><b>Itens tirados desta ficha</b>${(I.oc||[]).map(c=>{const d=itemDef(c);return`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;flex-wrap:nowrap"><span class="note" style="flex:1"><b>${h(c)}</b> ${h(d?d.t:'')}</span><button class="s" data-volta="${h(c)}">↩ Voltar</button></div>`}).join('')}</div>`:''}
+   <div class="sec">Observações gerais</div><div class="card"><textarea id="obsG" rows="3" placeholder="Algo mais que o engenheiro deve saber" ${fin?'disabled':''}>${h(I.obs||'')}</textarea></div>
+   <div class="sec">Quem acompanhou</div><div class="card" id="acC"></div>
+   <div class="sec">Técnico</div><div class="card" id="tcC"></div>
+   <div style="height:8px"></div>`;
+  M.insertAdjacentHTML('beforeend',`<div class="bar"><div>${fin?`<button class="btn-p btn-big" id="envia">📤 Enviar o PDF de novo</button>`:`<button class="btn-p btn-big" id="fim">✅ Finalizar e gerar PDF</button>`}</div></div>`);
+  itens(I).forEach(x=>pintaItem(I,x.c,true));centrais(I).forEach(c=>pintaCentral(I,c.k));pintaCroqui(I);pintaAc(I);pintaProg(I);
+  $('#edD').onclick=()=>dlgDados(I);if($('#reab'))$('#reab').onclick=async()=>{I.st='aberta';await salva(I);vIns(I.id)};
+  if($('#gps'))$('#gps').onclick=()=>{if(!navigator.geolocation)return toast('Celular sem GPS');toast('Pegando a localização…');navigator.geolocation.getCurrentPosition(async q=>{I.gps={lat:q.coords.latitude,lon:q.coords.longitude,acc:Math.round(q.coords.accuracy)};await salva(I);vIns(I.id)},()=>toast('Não consegui a localização (permita o GPS)'),{enableHighAccuracy:true,timeout:15000})};
+  if($('#addEx'))$('#addEx').onclick=()=>dlgAddItem(async(t,sec,sempre)=>{I.ex=I.ex||[];let k=1;while(I.ex.some(e=>e.c==='E'+k))k++;const c='E'+k;I.ex.push({c,t,sec});if(sempre){CFG.itensP=CFG.itensP||[];let p=1;while(CFG.itensP.some(e=>e.c==='P'+p))p++;CFG.itensP.push({c:'P'+p,t,sec});await put('kv',CFG,'cfg')}await salva(I);await vIns(I.id);const e=$('#it-'+CSS.escape(c));if(e)e.scrollIntoView({behavior:'smooth',block:'center'});toast('Item adicionado')});
+  M.querySelectorAll('[data-volta]').forEach(b=>b.onclick=async()=>{I.oc=(I.oc||[]).filter(z=>z!==b.dataset.volta);await salva(I);const y=scrollY;await vIns(I.id);scrollTo(0,y);toast('Item voltou para a ficha')});
+  if($('#addC'))$('#addC').onclick=async()=>{const C=centrais(I);let k=2;while(C.some(c=>c.k==='C'+k))k++;C.push({k:'C'+k});await salva(I);await vIns(I.id);const e=$('#cen-C'+k);if(e)e.scrollIntoView({behavior:'smooth'})};
+  $('#obsG').onchange=async e=>{I.obs=e.target.value;await salva(I)};
+  if($('#fim'))$('#fim').onclick=()=>finaliza(I.id);if($('#envia'))$('#envia').onclick=()=>enviaPdf(I.id)}
+function pintaProg(I){const p=prog(I);$('#pgB').style.width=(p.t?Math.round(p.r/p.t*100):0)+'%';$('#pgT').innerHTML=`${p.r} de ${p.t} itens respondidos · <span class="ok">${p.c} C</span> · <span class="bad">${p.nc} NC</span> · ${p.na} NA`}
+async function fotosEm(box,I,cod,fin,repinta){for(const d of box.querySelectorAll(`[data-fid][data-cod="${cod}"]`)){const f=await get('f',d.dataset.fid);if(f){const u=URL.createObjectURL(f.blob);URLS.push(u);const im=d.querySelector('img');im.src=u;im.onclick=()=>{dlg(`<img src="${u}" style="width:100%;border-radius:10px"><button class="btn-big" id="dX" style="margin-top:10px">Fechar</button>`);$('#dX').onclick=fecha}}}
+  box.querySelectorAll(`[data-rmf][data-cod="${cod}"]`).forEach(b=>b.onclick=async()=>{if(!confirm('Apagar esta foto?'))return;const r=I.r[cod];r.f=r.f.filter(z=>z!==b.dataset.rmf);await del('f',b.dataset.rmf);await salva(I);repinta()});
+  const cam=box.querySelector(`[data-cam="${cod}"]`),gal=box.querySelector(`[data-gal="${cod}"]`);if(cam)cam.onclick=()=>{fotoAlvo={id:I.id,cod};$('#fCam').click()};if(gal)gal.onclick=()=>{fotoAlvo={id:I.id,cod};$('#fGal').click()}}
+const thumbsH=(I,cod,fin)=>`<div class="ft">${((I.r[cod]||{}).f||[]).map(fid=>`<div class="ph" data-fid="${h(fid)}" data-cod="${h(cod)}"><img alt="Foto">${fin?'':`<button data-rmf="${h(fid)}" data-cod="${h(cod)}" aria-label="Apagar foto">✕</button>`}</div>`).join('')}</div>`;
+function dlgAddItem(ok,semSempre){dlg(`<h2>Adicionar item</h2><label>Sugestões</label><div class="row" style="gap:6px">${SUGEST.map(t=>`<button class="s" data-sg="${h(t)}" style="text-align:left">${h(t)}</button>`).join('')}</div>
+   <label>O que verificar</label><textarea id="exT" rows="2" placeholder="Ex.: vegetação encostando na cerca"></textarea>
+   <label>Em qual grupo</label><select id="exS">${SECS().map(x=>`<option ${x==='Estrutura da cerca'?'selected':''}>${h(x)}</option>`).join('')}</select>
+   ${semSempre?'':`<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="exP" style="width:22px;min-height:22px">Usar também nas próximas inspeções</label>`}
+   <div class="row" style="margin-top:12px"><button id="dX" style="flex:1">Cancelar</button><button class="btn-p" id="exOk" style="flex:2">Adicionar</button></div>`);
+  $('#dX').onclick=fecha;document.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{$('#exT').value=b.dataset.sg;if(/placa/i.test(b.dataset.sg))$('#exS').value='Sinalização';else if(/central|interruptor/i.test(b.dataset.sg))$('#exS').value='Alarme e orientação';else $('#exS').value='Estrutura da cerca'});
+  $('#exOk').onclick=async()=>{const t=$('#exT').value.trim();if(!t)return toast('Escreva o item');const sec=$('#exS').value,sp=$('#exP')?.checked;fecha();await ok(t,sec,sp)}}
+async function pintaCentral(I,k){const box=$('#cen-'+CSS.escape(k));if(!box)return;const C=centrais(I),c=C.find(z=>z.k===k),fin=I.st==='finalizada',d=fin?'disabled':'',nf=((I.r[k]||{}).f||[]).length;
+  box.innerHTML=`<p class="note" style="margin:0 0 4px">Comece pela foto da central com a etiqueta visível.</p>${thumbsH(I,k,fin)}${fin?'':`<div class="ia"><button data-cam="${h(k)}" class="${nf?'':'btn-p'}">📷 Foto da central${nf?` (${nf})`:''}</button><button data-gal="${h(k)}">🖼️ Galeria</button></div>`}
+   <div class="g2"><div><label>Marca / modelo</label><input data-cf="marca" value="${h(c.marca||'')}" ${d}></div><div><label>Nº de série</label><input data-cf="serie" value="${h(c.serie||'')}" ${d}></div></div>
+   <label>Local de instalação</label><input data-cf="local" value="${h(c.local||'')}" placeholder="Ex.: garagem, guarita, área de serviço" ${d}>
+   ${!fin&&C.length>1?`<button class="s btn-d" data-rmc style="margin-top:8px">🗑 Tirar esta central</button>`:''}`;
+  await fotosEm(box,I,k,fin,()=>pintaCentral(I,k));
+  box.querySelectorAll('[data-cf]').forEach(inp=>inp.onchange=async()=>{c[inp.dataset.cf]=inp.value.trim();if(!I.ini)I.ini=new Date().toISOString();await salva(I)});
+  const rm=box.querySelector('[data-rmc]');if(rm)rm.onclick=async()=>{if(!confirm(`Tirar a ${nomeCen(I,k)} e as respostas dela?`))return;for(const cod of[k,...CEN.map(z=>k+'.'+z[0])]){for(const z of(I.r[cod]||{}).f||[])await del('f',z);delete I.r[cod]}I.cent=C.filter(z=>z.k!==k);await salva(I);vIns(I.id)}}
+async function pintaCroqui(I){const box=$('#crq');if(!box)return;const fin=I.st==='finalizada',d=fin?'disabled':'',P=mun(I.mun),L=lados(I);
+  const tc=L.filter(l=>l.tem),tot=tc.reduce((a,l)=>a+(n2(l.c)||0),0);
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">Olhando da rua para o imóvel. Marque em cada lado se tem cerca instalada e meça.</p>${croquiSVG(I)}<p class="note" style="text-align:center;margin:4px 0 6px">Total com cerca: <b>${fx(tot,1)} m</b> · mínimo do 1º fio: <b>${fx(P.alt)} m</b> · 1 placa a cada ${fx(P.placa,0)} m</p>
+   ${L.map((l,k)=>{const a=ladoAval(I,l),nf=((I.r[l.k]||{}).f||[]).length;return`<div class="lado" data-l="${k}"><div class="row" style="justify-content:space-between"><b>${h(l.n)}</b><label class="sw"><input type="checkbox" data-lf="tem" ${l.tem?'checked':''} ${d}>Tem cerca</label></div>
+    ${l.tem?`<div class="g3"><div><label>Metros</label><input data-lf="c" value="${h(l.c||'')}" inputmode="decimal" ${d}></div><div><label>Altura 1º fio (m)</label><input data-lf="alt" value="${h(l.alt||'')}" inputmode="decimal" placeholder="${fx(P.alt)}" ${d} style="${a.altOk===false?'border-color:var(--bad);color:var(--bad)':''}"></div><div><label>Placas</label><input data-lf="pl" value="${h(l.pl||'')}" inputmode="numeric" ${d} style="${a.plOk===false?'border-color:var(--bad);color:var(--bad)':''}"></div></div>
+     ${a.altOk===false?`<div class="auto NC">✗ 1º fio abaixo de ${fx(P.alt)} m</div>`:''}${a.plOk===false?`<div class="auto NC">✗ Poucas placas: precisa de ${a.need}</div>`:''}`:''}
+    ${thumbsH(I,l.k,fin)}${fin?'':`<div class="ia"><button data-cam="${h(l.k)}">📷 Foto${nf?` (${nf})`:''}</button><button data-gal="${h(l.k)}">🖼️ Galeria</button>${k>3?`<button data-rml="${k}" class="btn-d" style="flex:0 0 auto">🗑</button>`:''}</div>`}</div>`}).join('')}
+   ${fin?'':`<button id="addL" class="s" style="width:100%;margin-top:6px">➕ Outro trecho (portão, divisa interna…)</button>`}`;
+  for(const l of L)await fotosEm(box,I,l.k,fin,()=>pintaCroqui(I));
+  box.querySelectorAll('[data-lf]').forEach(inp=>inp.onchange=async()=>{const l=L[+inp.closest('[data-l]').dataset.l];l[inp.dataset.lf]=inp.type==='checkbox'?inp.checked:inp.value.trim();sincLados(I);if(!I.ini)I.ini=new Date().toISOString();await salva(I);pintaCroqui(I);pintaItem(I,COD_ALT);pintaItem(I,COD_PL);pintaProg(I)});
+  box.querySelectorAll('[data-rml]').forEach(b=>b.onclick=async()=>{if(!confirm('Tirar este trecho?'))return;const l=L[+b.dataset.rml];for(const z of(I.r[l.k]||{}).f||[])await del('f',z);delete I.r[l.k];L.splice(+b.dataset.rml,1);sincLados(I);await salva(I);pintaCroqui(I)});
+  const ad=$('#addL');if(ad)ad.onclick=()=>{dlg(`<h2>Outro trecho</h2><label>Nome do trecho</label><input id="lnN" placeholder="Ex.: portão da garagem, divisa interna"><div class="row" style="margin-top:12px"><button id="dX" style="flex:1">Cancelar</button><button class="btn-p" id="lnOk" style="flex:2">Adicionar</button></div>`);$('#dX').onclick=fecha;
+    $('#lnOk').onclick=async()=>{const n=$('#lnN').value.trim();if(!n)return;let k=5;while(L.some(x=>x.k==='S'+k))k++;L.push({k:'S'+k,n,tem:true});await salva(I);fecha();pintaCroqui(I)}}}
+async function pintaItem(I,cod,inicio){const box=$('#it-'+CSS.escape(cod));if(!box)return;const x=itens(I).find(y=>y.c===cod),R=I.r[cod]||{},fin=I.st==='finalizada',P=mun(I.mun),a=avalia(I,cod,R);
+  box.className='it '+(R.s||'');
+  const medH=!x.m?'':x.m==='placas'?`<div class="med"><div><label>Comprimento da cerca (m)</label><input data-mv="v" value="${h(R.v||'')}" inputmode="decimal" ${fin?'disabled':''}></div><div><label>Placas contadas</label><input data-mv="v2" value="${h(R.v2||'')}" inputmode="numeric" ${fin?'disabled':''}></div></div>`
+   :`<div class="med"><div><label>${{alt:'Altura medida (m)',faixa:'Altura da faixa (m)',kv:'Tensão (kV)',ohm:'Resistência (Ω)'}[x.m]}</label><input data-mv="v" value="${h(R.v||'')}" inputmode="decimal" placeholder="${x.m==='alt'?fx(P.alt):x.m==='faixa'?fx(P.faixa):''}" ${fin?'disabled':''}></div></div>`;
+  box.innerHTML=`<div class="t"><i>${h(cod)}</i>${h(x.t)}</div>${medH}${a?`<div class="auto ${a.s}">${a.s==='C'?'✓ Conforme':'✗ Não conforme'}: ${h(a.txt)}</div>`:''}
+   ${x.f?'':`<div class="st">${['C','NC','NA'].map(s=>`<button class="${s}${R.s===s?' on':''}" data-s="${s}" ${fin?'disabled':''}>${s==='C'?'✓ Conforme':s==='NC'?'✗ Não conforme':'— Não se aplica'}</button>`).join('')}</div>`}
+   <textarea data-o rows="1" placeholder="${R.s==='NC'&&!(R.auto&&a)?'Descreva o problema (obrigatório)':'Observação (opcional)'}" style="margin-top:8px${R.s==='NC'&&!R.o&&!(R.auto&&a)?';border-color:var(--bad)':''}" ${fin?'disabled':''}>${h(R.o||'')}</textarea>
+   ${R.deL?`<p class="note" style="margin:6px 0 0">Calculado pelo croqui (${x.m==='alt'?'menor altura entre os lados':'soma dos lados'}).</p>`:''}${thumbsH(I,cod,fin)}
+   ${fin?'':`<div class="ia"><button data-cam="${h(cod)}">📷 Foto${(R.f||[]).length?` (${R.f.length})`:''}</button><button data-gal="${h(cod)}">🖼️ Galeria</button><button data-rmx class="btn-d" style="flex:0 0 auto" aria-label="Tirar este item" title="Tirar este item">🗑</button></div>`}`;
+  await fotosEm(box,I,cod,fin,()=>pintaItem(I,cod));
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{const r=I.r[cod]=I.r[cod]||{};r.s=r.s===b.dataset.s?'':b.dataset.s;r.auto=false;if(!I.ini)I.ini=new Date().toISOString();await salva(I);pintaItem(I,cod);pintaProg(I)});
+  box.querySelectorAll('[data-mv]').forEach(inp=>inp.onchange=async()=>{const r=I.r[cod]=I.r[cod]||{};r[inp.dataset.mv]=inp.value.trim();r.deL=0;const a2=avalia(I,cod,r);if(a2){r.s=a2.s;r.auto=true}if(!I.ini)I.ini=new Date().toISOString();await salva(I);pintaItem(I,cod);pintaProg(I)});
+  const ob=box.querySelector('[data-o]');ob.oninput=()=>{ob.style.height='auto';ob.style.height=ob.scrollHeight+'px'};ob.onchange=async()=>{const r=I.r[cod]=I.r[cod]||{};r.o=ob.value.trim();await salva(I);if(r.s==='NC')ob.style.borderColor=r.o?'':'var(--bad)'};
+  const rx=box.querySelector('[data-rmx]');if(rx)rx.onclick=async()=>{const nf=((I.r[cod]||{}).f||[]).length;if(!confirm(`Tirar o item ${cod} desta inspeção?${nf?` As ${nf} foto(s) dele também saem.`:''}${x.ex?'':' (dá para voltar no fim da ficha)'}`))return;for(const z of(I.r[cod]||{}).f||[])await del('f',z);delete I.r[cod];if(x.ex)I.ex=I.ex.filter(e=>e.c!==cod);else{I.oc=I.oc||[];I.oc.push(cod)}await salva(I);const y=scrollY;await vIns(I.id);scrollTo(0,y);toast(`Item ${cod} tirado`)}}
+function pintaAc(I){const A=I.ac=I.ac||{},fin=I.st==='finalizada',d=fin?'disabled':'';
+  $('#acC').innerHTML=`<label style="display:flex;gap:8px;align-items:center;margin-top:0;color:var(--ink)"><input type="checkbox" id="acSem" style="width:22px;min-height:22px" ${A.sem?'checked':''} ${d}>Ninguém acompanhou</label>
+   ${A.sem?`<label>Motivo</label><input id="acMot" value="${h(A.mot||'')}" placeholder="Ex.: imóvel fechado, acesso liberado pelo porteiro" ${d}>`:`
+   <label>Nome de quem acompanhou *</label><input id="acN" value="${h(A.nome||'')}" ${d}>
+   <div class="g2"><div><label>CPF / RG</label><input id="acD" value="${h(A.doc||'')}" ${d}></div><div><label>Telefone</label><input id="acT" value="${h(A.tel||'')}" inputmode="tel" ${d}></div></div>
+   <label>Função / vínculo</label><input id="acF" list="dlF" value="${h(A.func||'')}" placeholder="Ex.: síndico, zelador, proprietário" ${d}><datalist id="dlF"><option>Proprietário</option><option>Síndico</option><option>Zelador</option><option>Gerente</option><option>Funcionário</option><option>Inquilino</option><option>Porteiro</option></datalist>
+   <label>Assinatura *</label>${A.ass?`<img class="assimg" src="${A.ass}" alt="Assinatura de quem acompanhou">`:'<p class="note" style="margin:0">Ainda não assinou.</p>'}${fin?'':`<button id="acAss" style="width:100%;margin-top:8px">✍️ ${A.ass?'Assinar de novo':'Pedir para assinar'}</button>`}`}`;
+  $('#tcC').innerHTML=`<label style="margin-top:0">Nome do técnico</label><input id="tcN" value="${h(I.tec||CFG.nome||'')}" ${d}><label>Assinatura do técnico *</label>${I.tecAss?`<img class="assimg" src="${I.tecAss}" alt="Assinatura do técnico">`:'<p class="note" style="margin:0">Ainda não assinou.</p>'}
+   ${fin?'':`<div class="row" style="margin-top:8px"><button id="tcAss" style="flex:1">✍️ Assinar</button>${CFG.ass&&I.tecAss!==CFG.ass?`<button id="tcUsa" style="flex:1">Usar minha assinatura salva</button>`:''}</div>`}`;
+  const sv=async()=>{await salva(I)};const on=(s,f)=>{const e=$(s);if(e)e.onchange=async()=>{f(e);await sv()}};
+  on('#acSem',e=>{A.sem=e.checked;pintaAc(I)});on('#acMot',e=>A.mot=e.value.trim());on('#acN',e=>A.nome=e.value.trim());on('#acD',e=>A.doc=e.value.trim());on('#acT',e=>A.tel=e.value.trim());on('#acF',e=>A.func=e.value.trim());on('#tcN',e=>I.tec=e.value.trim());
+  if($('#acSem'))$('#acSem').addEventListener('change',()=>setTimeout(()=>pintaAc(I),0));
+  if($('#acAss'))$('#acAss').onclick=()=>assina(`Assinatura de ${A.nome||'quem acompanhou'}`,'Declaro que acompanhei esta inspeção.',async u=>{A.ass=u;A.assEm=new Date().toISOString();await sv();pintaAc(I)});
+  if($('#tcAss'))$('#tcAss').onclick=()=>assina(`Assinatura do técnico${I.tec?' – '+I.tec:''}`,'',async u=>{I.tecAss=u;await sv();if(!CFG.ass){CFG.ass=u;await put('kv',CFG,'cfg')}pintaAc(I)});
+  if($('#tcUsa'))$('#tcUsa').onclick=async()=>{I.tecAss=CFG.ass;await sv();pintaAc(I)}}
+function assina(tit,txt,ok){dlg(`<h2>${h(tit)}</h2>${txt?`<p class="note" style="margin-top:-4px">${h(txt)}</p>`:''}<canvas class="ass" id="cv"></canvas><p class="note" style="text-align:center;margin:4px 0">Assine com o dedo dentro do quadro. Dica: vire o celular deitado.</p>
+  <div class="row"><button id="cvL" style="flex:1">Limpar</button><button id="dX" style="flex:1">Cancelar</button><button class="btn-p" id="cvOk" style="flex:2">Salvar assinatura</button></div>`);
+  const cv=$('#cv'),r=cv.getBoundingClientRect(),k=Math.max(2,devicePixelRatio||1);cv.width=r.width*k;cv.height=r.height*k;const g=cv.getContext('2d');g.scale(k,k);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b2a52';let des=false,usou=false,ult=null;
+  const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{des=true;usou=true;ult=pt(e);cv.setPointerCapture(e.pointerId);g.beginPath();g.arc(ult[0],ult[1],1.2,0,7);g.fillStyle='#0b2a52';g.fill()};
+  cv.onpointermove=e=>{if(!des)return;const p=pt(e);g.beginPath();g.moveTo(ult[0],ult[1]);g.lineTo(p[0],p[1]);g.stroke();ult=p};cv.onpointerup=cv.onpointercancel=()=>des=false;
+  $('#cvL').onclick=()=>{g.clearRect(0,0,cv.width,cv.height);usou=false};$('#dX').onclick=fecha;
+  $('#cvOk').onclick=()=>{if(!usou)return toast('Assine no quadro primeiro');const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,o.width,o.height);og.drawImage(cv,0,0);const u=o.toDataURL('image/jpeg',.85);fecha();ok(u)}}
+/* ---------- finalizar ---------- */
+async function finaliza(id){const I=await get('i',id),F=[];
+  for(const x of itens(I)){const R=I.r[x.c]||{};if(!x.f&&!R.s)F.push(`Item ${x.c} sem resposta`);if(R.s==='NC'&&!R.o&&!(R.auto&&avalia(I,x.c,R)))F.push(`Item ${x.c}: escreva o que está não conforme`)}
+  const A=I.ac||{};if(A.sem){if(!A.mot)F.push('Escreva por que ninguém acompanhou')}else{if(!A.nome)F.push('Nome de quem acompanhou');if(!A.ass)F.push('Assinatura de quem acompanhou')}
+  if(!I.tecAss)F.push('Assinatura do técnico');centrais(I).forEach(c=>{if(!((I.r[c.k]||{}).f||[]).length)F.push(`Foto da ${nomeCen(I,c.k)}`)});if(!lados(I).some(l=>l.tem&&n2(l.c)!=null))F.push('Croqui: marque os lados com cerca e os metros');
+  if(F.length){dlg(`<h2>Falta pouco</h2><ul style="padding-left:18px;margin:6px 0 12px">${F.slice(0,12).map(x=>`<li>${h(x)}</li>`).join('')}${F.length>12?`<li>e mais ${F.length-12}…</li>`:''}</ul><button class="btn-p btn-big" id="dX">Voltar para a ficha</button>`);$('#dX').onclick=()=>{fecha();const c=F[0].match(/Item (\w+)/);if(c){const e=$('#it-'+CSS.escape(c[1]));if(e)e.scrollIntoView({behavior:'smooth',block:'center'})}};return}
+  const nf=Object.values(I.r).reduce((s,r)=>s+((r||{}).f||[]).length,0);
+  dlg(`<h2>Finalizar a inspeção?</h2><p>${prog(I).nc?`<b class="bad">${prog(I).nc} item(ns) não conforme(s)</b>. `:'Todos os itens respondidos. '}${nf} foto${nf===1?'':'s'}.</p><p class="note">Depois de finalizar a ficha fica travada (dá para reabrir se precisar corrigir).</p><div class="row"><button id="dX" style="flex:1">Ainda não</button><button class="btn-p" id="fOk" style="flex:2">Finalizar e gerar PDF</button></div>`);
+  $('#dX').onclick=fecha;$('#fOk').onclick=async()=>{I.st='finalizada';I.fim=new Date().toISOString();if(!I.ini)I.ini=I.fim;await salva(I);fecha();await vIns(I.id);enviaPdf(I.id)}}
+const nomeArq=I=>`Inspecao-cerca-${(I.n||'sem-numero').replace(/[^\w-]/g,'')}-${(I.cli||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,40)}.pdf`;
+async function enviaPdf(id){const I=await get('i',id);toast('Montando o PDF…',8000);let blob;try{blob=await geraPdf(I)}catch(e){console.error(e);return toast('Erro ao montar o PDF: '+e.message,6000)}
+  const nome=nomeArq(I),file=new File([blob],nome,{type:'application/pdf'}),p=prog(I),msg=`Inspeção de cerca elétrica – Orç. ${I.n||'—'} – ${I.cli}${p.nc?` – ${p.nc} não conformidade(s)`:' – tudo conforme'}`;
+  dlg(`<h2>📄 PDF pronto</h2><p class="note" style="margin-top:-4px">${h(nome)} · ${(blob.size/1048576).toFixed(1).replace('.',',')} MB</p><button class="btn-p btn-big" id="pShare">📤 Enviar pelo WhatsApp</button><button class="btn-big" id="pSave" style="margin-top:8px">💾 Salvar no celular</button><button id="dX" style="width:100%;margin-top:8px">Fechar</button>`);
+  $('#dX').onclick=fecha;
+  $('#pShare').onclick=async()=>{try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:nome,text:msg});I.enviado=new Date().toISOString();await salva(I);fecha();toast('✓ Enviado');vIns(I.id)}else{baixa(blob,nome);toast('Este celular não deixa compartilhar direto: o PDF foi salvo em Downloads')}}catch(e){if(e.name!=='AbortError')toast('Não deu para compartilhar: '+e.message)}};
+  $('#pSave').onclick=()=>{baixa(blob,nome);toast('PDF salvo em Downloads')}}
+function baixa(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+/* ---------- PDF (sem biblioteca) ---------- */
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HBW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WA={'€':128,'‚':130,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153};
+function limpaTxt(s){return String(s??'').replace(/≥/g,'>=').replace(/≤/g,'<=').replace(/[✓✔]/g,'OK').replace(/[✗✕]/g,'X').replace(/Ω/g,'ohm').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu,'').replace(/\s+/g,' ').trim()}
+function wa(s){const b=[];for(const ch of s){const c=ch.codePointAt(0);if(c<128||(c>=160&&c<256))b.push(c);else if(WA[ch])b.push(WA[ch]);else{const d=ch.normalize('NFD')[0].codePointAt(0);b.push(d<256?d:63)}}return b}
+function largura(s,sz,bold){const T=bold?HBW:HW;let w=0;for(const ch of s){let c=ch.normalize('NFD')[0].codePointAt(0);if(c<32||c>126)c=ch==='—'?77:ch==='•'?46:111;w+=T[c-32]}return w*sz/1000}
+function quebra(s,wmax,sz,bold){s=limpaTxt(s);if(!s)return[''];const out=[];let ln='';for(let w of s.split(' ')){while(largura(w,sz,bold)>wmax){let k=w.length;while(k>1&&largura(w.slice(0,k),sz,bold)>wmax)k--;if(ln){out.push(ln);ln=''}out.push(w.slice(0,k));w=w.slice(k)}const t=ln?ln+' '+w:w;if(largura(t,sz,bold)>wmax){out.push(ln);ln=w}else ln=t}if(ln)out.push(ln);return out}
+async function geraPdf(I){const W=595,H=842,ML=40,MR=555,P=mun(I.mun),pr=prog(I),emp=CFG.emp||'GRP Engenharia e Serviços';
+  const pages=[],imgs=[];let ops,y;
+  const hx=b=>b.map(x=>x.toString(16).padStart(2,'0')).join('');
+  const rgb=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+  const T=(x,yy,s,sz=10,bold=false,cor=[20,26,34])=>{s=limpaTxt(s);if(!s)return;ops.push(`BT /${bold?'F2':'F1'} ${sz} Tf ${rgb(cor)} rg ${x.toFixed(1)} ${(H-yy).toFixed(1)} Td <${hx(wa(s))}> Tj ET`)};
+  const TR=(xr,yy,s,sz,bold,cor)=>T(xr-largura(limpaTxt(s),sz,bold),yy,s,sz,bold,cor);
+  const Rf=(x,yy,w,hh,cor)=>ops.push(`${rgb(cor)} rg ${x.toFixed(1)} ${(H-yy-hh).toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)} re f`);
+  const Ln=(x1,y1,x2,y2,cor=[200,206,214],lw=.6)=>ops.push(`${rgb(cor)} RG ${lw} w ${x1} ${(H-y1).toFixed(1)} m ${x2} ${(H-y2).toFixed(1)} l S`);
+  const Im=(k,x,yy,w,hh)=>ops.push(`q ${w.toFixed(1)} 0 0 ${hh.toFixed(1)} ${x.toFixed(1)} ${(H-yy-hh).toFixed(1)} cm /Im${k} Do Q`);
+  const nova=()=>{ops=[];pages.push(ops);Rf(0,0,W,46,[30,77,120]);T(ML,29,emp,13,true,[255,255,255]);TR(MR,22,'Ficha de inspeção de cerca elétrica',9,false,[220,232,245]);TR(MR,35,`Orçamento nº ${I.n||'—'}`,9,true,[255,255,255]);y=66};
+  const cabe=need=>{if(y+need>H-50)nova()};
+  const addImg=async(blob,w,hh)=>{const b=new Uint8Array(await blob.arrayBuffer());imgs.push({b,w,h:hh});return imgs.length};
+  const durl=async u=>{const r=await fetch(u);const bl=await r.blob();const im=await createImageBitmap(bl);return addImg(bl,im.width,im.height)};
+  nova();
+  T(ML,y+6,'INSPEÇÃO DE CERCA ELÉTRICA (CERCA ENERGIZADA)',15,true,[30,77,120]);y+=16;T(ML,y+6,'Ficha de campo — base para o laudo técnico',9.5,false,[93,104,118]);y+=22;
+  const dados=[['Cliente',I.cli],['CPF / CNPJ',I.doc],['Endereço',I.end],['Município',I.mun],['Contato',[I.ct,I.tel].filter(Boolean).join(' · ')],['Agendado para',dbr(I.ag)],['Realizada em',I.ini?`${dbr(I.ini)} até ${dbr(I.fim).slice(-5)}`:''],['Técnico',I.tec],['Localização (GPS)',I.gps?`${I.gps.lat.toFixed(6)}, ${I.gps.lon.toFixed(6)} (±${I.gps.acc} m)`:'não registrada']];
+  Rf(ML,y,MR-ML,dados.length*15+10,[243,246,250]);y+=6;for(const[k,v]of dados){T(ML+8,y+10,k,9,true,[93,104,118]);const L=quebra(v||'—',MR-ML-130,9.5);T(ML+120,y+10,L[0],9.5);y+=15}y+=12;
+  T(ML,y,`Critério do município (${I.mun||'—'}): 1º fio a no mínimo ${fx(P.alt)} m do solo · faixa energizada até ${fx(P.faixa)} m · 1 placa a cada ${fx(P.placa,0)} m`,8.5,false,[93,104,118]);y+=11;T(ML,y,`Referência: ${P.lei}`,8.5,false,[93,104,118]);y+=16;
+  const bx=[['Conforme',pr.c,[10,122,66]],['Não conforme',pr.nc,[180,35,42]],['Não se aplica',pr.na,[93,104,118]],['Fotos',Object.values(I.r).reduce((s,r)=>s+((r||{}).f||[]).length,0),[30,77,120]]];
+  const bw=(MR-ML-18)/4;bx.forEach(([t,v,c],k)=>{const x=ML+k*(bw+6);Rf(x,y,bw,40,[243,246,250]);Rf(x,y,4,40,c);T(x+12,y+17,String(v),16,true,c);T(x+12,y+32,t,8.5,false,[93,104,118])});y+=56;
+  /* tabela */
+  const cx=[ML,ML+26,ML+262,ML+334,ML+400],cw=[24,232,70,64,MR-ML-402];
+  const cabT=()=>{Rf(ML,y,MR-ML,16,[30,77,120]);['Nº','Item verificado','Situação','Medida','Observação / fotos'].forEach((t,k)=>T(cx[k]+3,y+11,t,8,true,[255,255,255]));y+=16};
+  let sec='',fnum=0;const fotoRef={};
+  for(const c of centrais(I)){(I.r[c.k]||{}).f?.forEach(f=>{fotoRef[f]=++fnum})}
+  for(const l of lados(I)){(I.r[l.k]||{}).f?.forEach(f=>{fotoRef[f]=++fnum})}
+  for(const x of itens(I)){(I.r[x.c]||{}).f?.forEach(f=>{fotoRef[f]=++fnum})}
+  /* croqui */
+  {const L=lados(I),[f,l1,fu,l2]=L;cabe(260);T(ML,y+4,'CROQUI DA CERCA',11,true,[30,77,120]);T(ML+118,y+4,'(olhando da rua para o imóvel)',8.5,false,[93,104,118]);y+=14;
+   const x0=ML+150,x1=ML+330,y0=y+26,y1=y+136;Rf(x0,y0,x1-x0,y1-y0,[238,242,246]);TR((x0+x1)/2+largura('IMÓVEL',10,true)/2,(y0+y1)/2+4,'IMÓVEL',10,true,[154,165,177]);
+   const corL=l=>{if(!l.tem)return[154,165,177];const a=ladoAval(I,l);return a.altOk===false||a.plOk===false?[180,35,42]:a.altOk?[10,122,66]:[30,77,120]};
+   const seg=(l,a,b,c,d)=>ops.push(`${rgb(corL(l))} RG 4 w ${l.tem?'[] 0 d':'[5 5] 0 d'} ${a.toFixed(1)} ${(H-b).toFixed(1)} m ${c.toFixed(1)} ${(H-d).toFixed(1)} l S [] 0 d`);
+   seg(fu,x0,y0,x1,y0);seg(l1,x1,y0,x1,y1);seg(f,x0,y1,x1,y1);seg(l2,x0,y0,x0,y1);
+   const lab=l=>{if(!l.tem)return'sem cerca';const p=[];if(n2(l.c)!=null)p.push(fx(n2(l.c),1)+' m');if(n2(l.alt)!=null)p.push('1º fio '+fx(n2(l.alt))+' m');return p.join(' · ')||'não medido'};
+   const ctr=(t,yy,sz,b,c)=>T((x0+x1)/2-largura(limpaTxt(t),sz,b)/2,yy,t,sz,b,c);
+   ctr(fu.n,y0-14,9,true);ctr(lab(fu),y0-4,8.5,false,corL(fu));ctr(f.n,y1+13,9,true);ctr(lab(f),y1+24,8.5,false,corL(f));ctr('RUA DO CLIENTE',y1+40,9,true,[93,104,118]);
+   TR(x0-8,(y0+y1)/2-2,l2.n,9,true);TR(x0-8,(y0+y1)/2+9,lab(l2),8.5,false,corL(l2));T(x1+8,(y0+y1)/2-2,l1.n,9,true);T(x1+8,(y0+y1)/2+9,lab(l1),8.5,false,corL(l1));
+   y=y1+52;
+   const cl=[ML,ML+120,ML+170,ML+235,ML+340,ML+440],hd=['Lado / trecho','Cerca','Metros','Altura do 1º fio','Placas','Fotos'];Rf(ML,y,MR-ML,15,[30,77,120]);hd.forEach((t,k)=>T(cl[k]+3,y+10.5,t,8,true,[255,255,255]));y+=15;let tot=0;
+   for(const l of L){const a=ladoAval(I,l),fs=((I.r[l.k]||{}).f||[]).map(z=>fotoRef[z]);if(l.tem)tot+=n2(l.c)||0;cabe(16);
+     T(cl[0]+3,y+10.5,l.n,8.5,true);T(cl[1]+3,y+10.5,l.tem?'Sim':'Não',8.5);T(cl[2]+3,y+10.5,l.tem&&n2(l.c)!=null?fx(n2(l.c),1)+' m':'—',8.5);
+     T(cl[3]+3,y+10.5,l.tem&&n2(l.alt)!=null?`${fx(n2(l.alt))} m ${a.altOk?'(OK)':'(abaixo)'}`:'—',8.5,a.altOk===false,a.altOk===false?[180,35,42]:[20,26,34]);
+     T(cl[4]+3,y+10.5,l.tem&&n2(l.pl)!=null?`${n2(l.pl)}${a.need?` (mín. ${a.need})`:''}`:'—',8.5,a.plOk===false,a.plOk===false?[180,35,42]:[20,26,34]);T(cl[5]+3,y+10.5,fs.join(', ')||'—',8.5);y+=15;Ln(ML,y,MR,y)}
+   T(ML+3,y+11,`Total com cerca: ${fx(tot,1)} m`,8.5,true);y+=26}
+  cabe(60);cabT();
+  for(const x of itens(I)){const R=I.r[x.c]||{};
+    if(x.sec!==sec){sec=x.sec;cabe(34);if(y<80)cabT();let st=sec.toUpperCase();if(x.cen){const c=centrais(I).find(z=>z.k===x.cen)||{},fz=((I.r[x.cen]||{}).f||[]).map(z=>fotoRef[z]);st+=' — '+([c.marca,c.serie?'série '+c.serie:'',c.local].filter(Boolean).join(' · ')||'eletrificador')+(fz.length?` (fotos ${fz.join(', ')})`:'')}Rf(ML,y,MR-ML,14,[227,237,247]);T(ML+4,y+10,quebra(st,MR-ML-8,8,true)[0],8,true,[30,77,120]);y+=14}
+    const fs=(R.f||[]).map(f=>fotoRef[f]);const av=R.s==='NC'?avalia(I,x.c,R):null;const ob=[R.o||(av?av.txt:''),fs.length?`Foto${fs.length>1?'s':''}: ${fs.join(', ')}`:''].filter(Boolean).join(' — ');
+    const L1=quebra(x.t,cw[1]-6,8.5),L4=quebra(ob||'',cw[4]-6,8),L3=quebra(medTxt(I,x.c,R),cw[3]-6,8);const nL=Math.max(L1.length,L4.length,L3.length,1),rh=nL*10.5+6;
+    if(y+rh>H-50){nova();cabT()}
+    const sc=x.f?[(R.f||[]).length?'Foto':'—',[30,77,120]]:R.s==='C'?['Conforme',[10,122,66]]:R.s==='NC'?['Não conforme',[180,35,42]]:R.s==='NA'?['Não se aplica',[93,104,118]]:['—',[150,150,150]];
+    if(R.s==='NC')Rf(ML,y,MR-ML,rh,[253,236,236]);
+    T(cx[0]+3,y+11,x.c,8.5,true);L1.forEach((l,k)=>T(cx[1]+3,y+11+k*10.5,l,8.5));T(cx[2]+3,y+11,sc[0],8.5,true,sc[1]);L3.forEach((l,k)=>T(cx[3]+3,y+11+k*10.5,l,8));L4.forEach((l,k)=>T(cx[4]+3,y+11+k*10.5,l,8,false,[60,68,80]));
+    y+=rh;Ln(ML,y,MR,y)}
+  if(I.obs){y+=14;cabe(40);T(ML,y,'Observações gerais',10,true,[30,77,120]);y+=14;for(const l of quebra(I.obs,MR-ML,9.5)){cabe(14);T(ML,y,l,9.5);y+=12.5}}
+  /* acompanhamento e assinaturas */
+  y+=18;cabe(230);T(ML,y,'ACOMPANHAMENTO E ASSINATURAS',11,true,[30,77,120]);y+=8;Ln(ML,y,MR,y,[30,77,120],1);y+=16;const A=I.ac||{};
+  if(A.sem){T(ML,y,'Ninguém acompanhou a inspeção.',10,true);y+=14;for(const l of quebra('Motivo: '+(A.mot||''),MR-ML,9.5)){T(ML,y,l,9.5);y+=12.5}y+=8}
+  else{[['Acompanhou',A.nome],['CPF / RG',A.doc],['Função / vínculo',A.func],['Telefone',A.tel]].forEach(([k,v])=>{T(ML,y,k,9,true,[93,104,118]);T(ML+110,y,v||'—',9.5);y+=14});y+=4;
+    for(const l of quebra(`Declaro que acompanhei a inspeção da cerca elétrica do imóvel acima, realizada em ${dbr(I.ini).slice(0,10)}, e que as fotos e verificações registradas nesta ficha correspondem ao que foi observado no local.`,MR-ML,9)){T(ML,y,l,9,false,[60,68,80]);y+=12}y+=6}
+  const sigW=220,sigH=80,ys=y;
+  if(!A.sem&&A.ass){const k=await durl(A.ass);const im=imgs[k-1],r=Math.min(sigW/im.w,sigH/im.h);Im(k,ML+(sigW-im.w*r)/2,ys+sigH-im.h*r,im.w*r,im.h*r)}
+  if(I.tecAss){const k=await durl(I.tecAss);const im=imgs[k-1],r=Math.min(sigW/im.w,sigH/im.h);Im(k,MR-sigW+(sigW-im.w*r)/2,ys+sigH-im.h*r,im.w*r,im.h*r)}
+  y=ys+sigH+4;if(!A.sem){Ln(ML,y,ML+sigW,y,[20,26,34],.8);T(ML,y+12,A.nome||'',9,true);T(ML,y+23,'Acompanhante'+(A.func?' – '+A.func:''),8.5,false,[93,104,118])}
+  Ln(MR-sigW,y,MR,y,[20,26,34],.8);T(MR-sigW,y+12,I.tec||'',9,true);T(MR-sigW,y+23,'Técnico responsável pela vistoria',8.5,false,[93,104,118]);y+=40;
+  /* fotos */
+  const LF=[];for(const c of centrais(I)){const R=I.r[c.k]||{};for(const f of R.f||[])LF.push({f,x:{c:nomeCen(I,c.k),t:[c.marca,c.serie?'série '+c.serie:'',c.local].filter(Boolean).join(' · ')||'eletrificador',f:1,lado:1},R})}
+  for(const l of lados(I)){const R=I.r[l.k]||{};for(const f of R.f||[])LF.push({f,x:{c:l.n,t:[l.tem?'':'sem cerca',n2(l.c)!=null?fx(n2(l.c),1)+' m':'',n2(l.alt)!=null?'1º fio '+fx(n2(l.alt))+' m':''].filter(Boolean).join(' · ')||'trecho',f:1,lado:1},R})}
+  for(const x of itens(I)){const R=I.r[x.c]||{};for(const f of R.f||[])LF.push({f,x,R})}
+  if(LF.length){nova();T(ML,y+4,'REGISTRO FOTOGRÁFICO',12,true,[30,77,120]);y+=18;let n=0;
+    for(const{f,x,R}of LF){n++;const F=await get('f',f);if(!F)continue;const k=await addImg(F.blob,F.w,F.h);const maxW=MR-ML,maxH=300,r=Math.min(maxW/F.w,maxH/F.h),w=F.w*r,hh=F.h*r;
+      const cap=x.lado?`Foto ${fotoRef[f]} — ${x.c}: ${x.t}`:`Foto ${fotoRef[f]} — Item ${x.c}: ${x.t}`,st=x.f?'':R.s?` — ${SN[R.s].toUpperCase()}`:'';const LC=quebra(cap+st,maxW,9,true),LO=R.o?quebra(R.o,maxW,8.5):[];const need=hh+LC.length*11+LO.length*10.5+22;
+      if(y+need>H-50){nova()}Im(k,ML+(maxW-w)/2,y,w,hh);y+=hh+12;LC.forEach(l=>{T(ML,y,l,9,true,R.s==='NC'?[180,35,42]:[20,26,34]);y+=11});LO.forEach(l=>{T(ML,y,l,8.5,false,[60,68,80]);y+=10.5});y+=14}}
+  /* montar arquivo */
+  const N=pages.length;pages.forEach((p,k)=>{const o=ops;ops=p;Ln(ML,H-36,MR,H-36);T(ML,H-24,`${emp} · Orç. ${I.n||'—'} · ${I.cli||''}`.slice(0,90),7.5,false,[120,128,140]);TR(MR,H-24,`Página ${k+1} de ${N}`,7.5,false,[120,128,140]);ops=o});
+  const enc=new TextEncoder(),parts=[],offs=[];let pos=0;const push=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);pos+=b.length};
+  const nImg=imgs.length,firstImg=6,firstPage=firstImg+nImg,tot=firstPage+N*2-1;
+  const obj=(n,body)=>{offs[n]=pos;push(`${n} 0 obj\n`);(Array.isArray(body)?body:[body]).forEach(push);push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'.replace(/[\xE2\xE3\xCF\xD3]/g,'A'));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${pages.map((_,k)=>`${firstPage+k*2} 0 R`).join(' ')}] /Count ${N} >>`);
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  obj(5,`<< /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${imgs.map((_,k)=>`/Im${k+1} ${firstImg+k} 0 R`).join(' ')} >> >>`);
+  imgs.forEach((im,k)=>obj(firstImg+k,[`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.b.length} >>\nstream\n`,im.b,'\nendstream']));
+  pages.forEach((p,k)=>{const c=enc.encode(p.join('\n'));obj(firstPage+k*2,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources 5 0 R /Contents ${firstPage+k*2+1} 0 R >>`);obj(firstPage+k*2+1,[`<< /Length ${c.length} >>\nstream\n`,c,'\nendstream'])});
+  const xref=pos;let x=`xref\n0 ${tot+1}\n0000000000 65535 f \n`;for(let i=1;i<=tot;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<< /Size ${tot+1} /Root 1 0 R /Info << /Title <${hx([254,255,...[...('Inspeção de cerca elétrica - Orç. '+(I.n||''))].flatMap(ch=>{const c=ch.charCodeAt(0);return[c>>8,c&255]})])}> /Producer (GRP Inspecao ${VERSAO}) >> >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+/* ---------- ordem pelo link ---------- */
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+async function recebeOrdem(cod){let o;try{o=JSON.parse(b64d(cod))}catch(e){toast('Link da ordem inválido');return null}
+  const L=await all('i'),chave=o.oid&&o.iid?o.oid+'|'+o.iid:'';let I=L.find(x=>chave?x.chave===chave:(x.n&&x.n===o.n&&x.st!=='finalizada'));
+  const d={n:o.n||'',cli:o.c||'',doc:o.d||'',end:o.e||'',mun:o.m||acharMun(o.e)||'Curitiba',ct:o.ct||'',tel:o.t||'',ag:o.ag||'',tec:o.tec||CFG.nome||'',serv:o.it||''};
+  if(I){if(I.st!=='finalizada'){Object.keys(d).forEach(k=>{if(d[k])I[k]=d[k]});await salva(I)}toast('Ordem já estava no celular: abri a mesma ficha')}
+  else{I={id:uid(),chave,criado:new Date().toISOString(),st:'aberta',...novaBase(),...d};if(!munNomes().includes(I.mun))I.mun='Outro';await salva(I);toast('✓ Ordem recebida: ficha pronta')}
+  return I.id}
+/* ---------- ajustes ---------- */
+async function vCfg(){cab('⚙️ Ajustes','#');const ms=munNomes();
+  M.innerHTML=`<div class="card"><h2>Você</h2><label>Seu nome (técnico)</label><input id="cN" value="${h(CFG.nome||'')}"><label>Empresa (sai no PDF)</label><input id="cE" value="${h(CFG.emp||'GRP Engenharia e Serviços')}">
+    <label>Sua assinatura salva</label>${CFG.ass?`<img class="assimg" src="${CFG.ass}" alt="Sua assinatura">`:'<p class="note" style="margin:0">Nenhuma ainda.</p>'}<button id="cA" style="width:100%;margin-top:8px">✍️ ${CFG.ass?'Trocar':'Salvar'} minha assinatura</button></div>
+   <div class="card"><h2>Regras por município</h2><p class="note" style="margin-top:-4px">Confira com a lei de cada cidade. Os valores entram na conferência automática e no PDF.</p>
+    ${ms.map(n=>{const p=mun(n);return`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><b>${h(n)}</b><div class="g2"><div><label>1º fio mínimo (m)</label><input data-mu="${h(n)}|alt" value="${fx(p.alt)}" inputmode="decimal"></div><div><label>Faixa máxima (m)</label><input data-mu="${h(n)}|faixa" value="${fx(p.faixa)}" inputmode="decimal"></div></div>
+     <div class="g2"><div><label>1 placa a cada (m)</label><input data-mu="${h(n)}|placa" value="${fx(p.placa,0)}" inputmode="decimal"></div><div><label>Lei</label><input data-mu="${h(n)}|lei" value="${h(p.lei)}"></div></div></div>`}).join('')}
+    <button id="cMn" style="width:100%;margin-top:12px">➕ Outro município</button></div>
+   <div class="card"><h2>Itens do checklist</h2><p class="note" style="margin-top:-4px">Vale para as próximas inspeções. Desmarque o que você não quer na ficha.</p>
+    ${CK.map(([sx,X])=>`<b class="note">${h(sx)}</b>${X.map(([c,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-weight:400;margin:6px 0"><input type="checkbox" data-oc="${h(c)}" style="width:22px;min-height:22px;flex:0 0 auto" ${(CFG.ocultos||[]).includes(c)?'':'checked'}><span><b>${h(c)}</b> ${h(t)}</span></label>`).join('')}`).join('')}
+    <b class="note">Meus itens</b>${(CFG.itensP||[]).map(e=>`<div class="row" style="justify-content:space-between;flex-wrap:nowrap;margin:6px 0"><span style="flex:1">${h(e.t)} <span class="note">(${h(e.sec)})</span></span><button class="s btn-d" data-rp="${h(e.c)}" aria-label="Apagar item">🗑</button></div>`).join('')||'<p class="note" style="margin:4px 0">Nenhum ainda.</p>'}
+    <button id="cIt" style="width:100%;margin-top:8px">➕ Novo item para todas as inspeções</button></div>
+   <div class="card"><h2>Versão ${VERSAO} · ${VDATA}</h2>${NOVIDADES.map(([v,L])=>`<b class="note">${h(v)}</b><ul class="note" style="margin:4px 0 8px;padding-left:18px">${L.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`).join('')}<button class="s" id="cUp" style="width:100%">🔄 Procurar atualização</button></div>`;
+  const sv=()=>put('kv',CFG,'cfg');$('#cN').onchange=e=>{CFG.nome=e.target.value.trim();sv()};$('#cE').onchange=e=>{CFG.emp=e.target.value.trim();sv()};
+  $('#cA').onclick=()=>assina('Sua assinatura (técnico)','Fica salva neste celular para usar nas fichas.',async u=>{CFG.ass=u;await sv();vCfg()});
+  M.querySelectorAll('[data-mu]').forEach(i=>i.onchange=()=>{const[n,k]=i.dataset.mu.split('|');CFG.mun=CFG.mun||{};CFG.mun[n]=CFG.mun[n]||{};CFG.mun[n][k]=k==='lei'?i.value.trim():n2(i.value)??mun(n)[k];sv()});
+  $('#cMn').onclick=()=>{dlg(`<h2>Outro município</h2><label>Nome</label><input id="mnN"><div class="row" style="margin-top:12px"><button id="dX" style="flex:1">Cancelar</button><button class="btn-p" id="mnOk" style="flex:2">Adicionar</button></div>`);$('#dX').onclick=fecha;$('#mnOk').onclick=async()=>{const n=$('#mnN').value.trim();if(!n)return;CFG.mun=CFG.mun||{};CFG.mun[n]={...MUN0.Outro};await sv();fecha();vCfg()}};
+  M.querySelectorAll('[data-oc]').forEach(i=>i.onchange=()=>{const c=i.dataset.oc;CFG.ocultos=(CFG.ocultos||[]).filter(z=>z!==c);if(!i.checked)CFG.ocultos.push(c);sv()});
+  M.querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{CFG.itensP=(CFG.itensP||[]).filter(e=>e.c!==b.dataset.rp);await sv();vCfg()});
+  $('#cIt').onclick=()=>dlgAddItem(async(t,sec)=>{CFG.itensP=CFG.itensP||[];let p=1;while(CFG.itensP.some(e=>e.c==='P'+p))p++;CFG.itensP.push({c:'P'+p,t,sec});await sv();vCfg();toast('Item salvo para as próximas inspeções')},true);
+  $('#cUp').onclick=procuraAtualizacao}
+/* ---------- atualização ---------- */
+function avisoNova(){if($('#upBar'))return;const d=document.createElement('div');d.id='upBar';d.style.cssText='position:fixed;left:10px;right:10px;top:62px;z-index:25;background:#141a22;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0004';
+  d.innerHTML='<span style="flex:1">🔄 <b>Versão nova do app disponível.</b> As fichas e fotos continuam guardadas.</span><button class="s btn-p" id="upGo">Atualizar</button>';document.body.appendChild(d);$('#upGo').onclick=()=>{recarregando=true;location.reload()}}
+async function procuraAtualizacao(){if(!REG){toast('Atualização automática só no app instalado (GitHub)');return}toast('Procurando…');try{await REG.update()}catch(e){}setTimeout(()=>{if(!$('#upBar'))toast(`Você já está na versão mais nova (${VERSAO})`)},2500)}
+function registraSW(){if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;const tinha=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r=>{REG=r;r.update().catch(()=>{});r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='activated'&&tinha)avisoNova()})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!recarregando)avisoNova()});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&REG)REG.update().catch(()=>{})})}
+async function mostraNovidades(){const v=await get('kv','versaoVista');await put('kv',VERSAO,'versaoVista');if(!v||v===VERSAO)return;
+  dlg(`<h2>✨ App atualizado para a versão ${VERSAO}</h2>${NOVIDADES.filter(([x])=>x.split(' ')[0]>v).map(([x,L])=>`<b class="note">${h(x)}</b><ul style="margin:4px 0 8px;padding-left:18px">${L.map(i=>`<li>${h(i)}</li>`).join('')}</ul>`).join('')}<p class="note">As fichas e fotos continuam todas aqui.</p><button class="btn-p btn-big" id="nvOk">Entendi</button>`);$('#nvOk').onclick=fecha}
+/* ---------- rotas ---------- */
+async function rota(){fecha();const hs=location.hash;
+  if(hs.startsWith('#o=')){const id=await recebeOrdem(hs.slice(3));history.replaceState(null,'',location.pathname+(id?'#i/'+id:''));return rota()}
+  if(hs.startsWith('#i/'))return vIns(decodeURIComponent(hs.slice(3)));if(hs==='#cfg')return vCfg();return vLista()}
+$('#hCfg').onclick=()=>{location.hash='#cfg'};
+addEventListener('hashchange',rota);
+(async()=>{try{await abre();CFG=(await get('kv','cfg'))||{}}catch(e){M.innerHTML='<div class="card"><p class="bad">Este navegador não deixa guardar dados. Abra no Chrome.</p></div>';return}
+  await rota();registraSW();mostraNovidades();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})})();
+window.__INS={geraPdf,get,all,prog};
+}
+</script>
+</body>
+</html>
